@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>The English Detective</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Special+Elite&family=Roboto+Mono&display=swap');
+
+body {
+  background: #171916;
+  color: #e8dfc8;
+  font-family: 'Roboto Mono', monospace;
+  text-align: center;
+  padding: 20px;
+}
+
+h1 {
+  font-family: 'Special Elite', cursive;
+  font-size: 42px;
+  color: #e8dfc8;
+}
+
+.container {
+  max-width: 650px;
+  margin: 40px auto;
+}
+
+.card {
+  background: #292c25;
+  padding: 25px;
+  border-left: 5px solid #bd493b;
+  margin: 25px 0;
+  line-height: 1.8;
+}
+
+.stamp {
+  color: #bd493b;
+  border: 2px solid #bd493b;
+  display: inline-block;
+  padding: 10px;
+  letter-spacing: 3px;
+}
+
+button {
+  background: #a43d32;
+  color: white;
+  border: none;
+  padding: 15px;
+  margin: 8px;
+  width: 90%;
+  max-width: 400px;
+  font-size: 15px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+button:hover {
+  background: #d15b49;
+}
+
+.screen {
+  display: none;
+}
+
+.active {
+  display: block;
+}
+
+#feedback {
+  color: #d6b66c;
+  min-height: 30px;
+}
+
+#hint {
+  color: #d6b66c;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- HOMEPAGE -->
+
+<div id="home" class="screen active">
+
+<div class="stamp">CLASSIFIED DOCUMENT</div>
+
+<h1>THE ENGLISH<br>DETECTIVE</h1>
+
+<p>Department of Linguistic Investigations</p>
+
+<div class="card">
+<h3>ATTENTION, DETECTIVE.</h3>
+
+<p>
+A series of linguistic crimes have been reported.
+Grammatical errors, spelling violations and faulty
+sentences are spreading!
+</p>
+
+<p>Your mission is to investigate them all...and put an end to this chaotic mess!</p>
+</div>
+
+<button onclick="startGame()">OPEN FIRST CASE</button>
+
+<p>CASE FILE #001 — TOP SECRET</p>
+
+</div>
+
+
+<!-- GAME -->
+
+<div id="game" class="screen">
+
+<p id="level"></p>
+
+<p id="score">SCORE: 0</p>
+
+<div class="card">
+
+<h2 id="title"></h2>
+
+<p id="description"></p>
+
+<h3 id="question"></h3>
+
+<div id="answers"></div>
+
+<p id="feedback"></p>
+
+<p id="hint"></p>
+
+<button id="hintButton" onclick="showHint()">
+REQUEST A HINT
+</button>
+
+<button id="nextButton" onclick="nextCase()" hidden>
+NEXT CASE
+</button>
+
+</div>
+
+</div>
+
+
+<!-- FINAL SCREEN -->
+
+<div id="final" class="screen">
+
+<h1>INVESTIGATION COMPLETE</h1>
+
+<p>Your investigation has ended.</p>
+
+<h2 id="finalScore"></h2>
+
+<h2 id="rank"></h2>
+
+<button onclick="restartGame()">INVESTIGATE AGAIN</button>
+
+</div>
+
+</div>
+
+
+<script>
+
+const cases = [
+
+{
+title: "THE OBVIOUS CRIME",
+description: "A suspicious sentence has been discovered.",
+question: "Which sentence is grammatically correct?",
+answers: [
+"She don't like coffee.",
+"She doesn't like coffee.",
+"She doesn't likes coffee.",
+"She not like coffee."
+],
+correct: 1,
+hint: "She uses doesn't, not don't.",
+explanation: "With doesn't, the main verb stays in its base form."
+},
+
+{
+title: "THE IDENTITY THIEF",
+description: "Two words are pretending to be each other.",
+question: "_____ going to the library.",
+answers: [
+"Their",
+"There",
+"They're",
+"Thier"
+],
+correct: 2,
+hint: "The missing words are 'They are'.",
+explanation: "They're is a contraction of they are."
+},
+
+{
+title: "THE SPELLING SUSPECT",
+description: "One word has been forged.",
+question: "Which spelling is correct?",
+answers: [
+"Definately",
+"Definetely",
+"Definitely",
+"Definatly"
+],
+correct: 2,
+hint: "Remember the word finite.",
+explanation: "Definitely is the correct spelling."
+},
+
+{
+title: "HIDDEN EVIDENCE",
+description: "A grammatical error is hiding.",
+question: "Find the error: Neither of the students are ready.",
+answers: [
+"Neither",
+"Students",
+"Are",
+"Ready"
+],
+correct: 2,
+hint: "Neither is treated as singular here.",
+explanation: "The verb should be 'is'."
+},
+
+{
+title: "THE FINAL INVESTIGATION",
+description: "Only experienced detectives can solve this.",
+question: "Which sentence uses punctuation correctly?",
+answers: [
+"She shouldve attended the meeting yesterday.",
+"john, please don't be late.",
+"Sarah did a great job playing the piano last week!",
+"If he didn't come to school today it might be because he's sick."
+],
+correct: 2,
+hint: "Pay attention to nouns, contractions, commas ,and apostrophes.",
+explanation: "Nouns and starter words should be capitalized, contractions contain an apostrophe, commas need to separate clauses, and sentences must end with full stops, exclamaition marks or question marks."
+}
+
+];
+
+let current = 0;
+let score = 0;
+let answered = false;
+
+function showScreen(id) {
+document.querySelectorAll('.screen').forEach(s => {
+s.classList.remove('active');
+});
+document.getElementById(id).classList.add('active');
+}
+
+function startGame() {
+current = 0;
+score = 0;
+showScreen('game');
+loadCase();
+}
+
+function loadCase() {
+
+answered = false;
+
+let c = cases[current];
+
+document.getElementById('level').textContent =
+"CASE " + (current + 1) + " / 5";
+
+document.getElementById('score').textContent =
+"SCORE: " + score;
+
+document.getElementById('title').textContent = c.title;
+
+document.getElementById('description').textContent =
+c.description;
+
+document.getElementById('question').textContent =
+c.question;
+
+document.getElementById('feedback').textContent = "";
+document.getElementById('hint').textContent = "";
+
+document.getElementById('hintButton').hidden = false;
+document.getElementById('nextButton').hidden = true;
+
+let area = document.getElementById('answers');
+area.innerHTML = "";
+
+c.answers.forEach((answer, index) => {
+
+let button = document.createElement('button');
+
+button.textContent = answer;
+
+button.onclick = function() {
+checkAnswer(index);
+};
+
+area.appendChild(button);
+
+});
+
+}
+
+function checkAnswer(index) {
+
+if (answered) return;
+
+answered = true;
+
+let c = cases[current];
+
+let buttons = document.querySelectorAll('#answers button');
+
+if (index === c.correct) {
+
+score += 10;
+
+buttons[index].style.background = "#386b48";
+
+document.getElementById('feedback').textContent =
+"CASE SOLVED! +10 POINTS";
+
+} else {
+
+buttons[index].style.background = "#923d37";
+
+buttons[c.correct].style.background = "#386b48";
+
+document.getElementById('feedback').textContent =
+"INCORRECT! " + c.explanation;
+
+}
+
+document.getElementById('score').textContent =
+"SCORE: " + score;
+
+buttons.forEach(b => b.disabled = true);
+
+document.getElementById('hintButton').hidden = true;
+document.getElementById('nextButton').hidden = false;
+
+}
+
+function showHint() {
+
+document.getElementById('hint').textContent =
+"DETECTIVE TIP: " + cases[current].hint;
+
+}
+
+function nextCase() {
+
+current++;
+
+if (current < cases.length) {
+loadCase();
+} else {
+finishGame();
+}
+
+}
+
+function finishGame() {
+
+showScreen('final');
+
+document.getElementById('finalScore').textContent =
+score + " / 50 POINTS";
+
+let rank = "ROOKIE DETECTIVE";
+
+if (score >= 40) rank = "MASTER LINGUIST";
+else if (score >= 20) rank = "SENIOR INVESTIGATOR";
+
+document.getElementById('rank').textContent = rank;
+
+}
+
+function restartGame() {
+startGame();
+}
+
+</script>
+
+</body>
+</html>
